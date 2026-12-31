@@ -3,9 +3,11 @@ import Home from "./pages/Home"
 import Login from "./pages/Login"
 import { useEffect } from "react"
 import api from "./lib/axios"
+import { useDispatch } from "react-redux"
+import type { AppDispatch } from "./redux/store"
 
 function App() {
-
+  const dispatch = useDispatch<AppDispatch>()
   useEffect(()=>{
     const checkAuth = async ()=>{
       try {
