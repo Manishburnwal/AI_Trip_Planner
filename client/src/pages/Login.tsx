@@ -1,12 +1,13 @@
 import { Card, CardContent } from "@/components/ui/card"
 import icon from "../assets/icon.png"
 import { Badge } from "@/components/ui/badge"
-import { ArrowRight, Icon, Map, Plane, Sparkles, Wallet } from "lucide-react"
+import { ArrowRight, Icon, LoaderCircle, Map, Plane, Sparkles, Wallet } from "lucide-react"
 import { APP_NAME } from "@/lib/helpers"
 import { Button } from "@/components/ui/button"
 import { FcGoogle } from "react-icons/fc"
 import { FaCoins } from "react-icons/fa"
 import { motion } from "motion/react"
+import { useState } from "react"
 
 const features = [
     { icon: Sparkles, title: "AI Itineraries" },
@@ -19,6 +20,19 @@ const horizontalLines = ["25%", "75%"];
 
 function Login() {
   // e8f0ff
+
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
+
+  const handleGoogleAuth = async ()=>{
+    try {
+      setLoading(true)
+      setError("")
+    } catch (error) {
+      
+    }
+  }
+
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-b from-[#e8f0ff] via-white to-[#f3f7ff] p-4 text-slate-900">
 
@@ -120,12 +134,20 @@ function Login() {
             whileHover={{scale:1.03}}
             whileTap={{scale:0.97}}
             >
-              <Button className="h-12 w-full gap-3 rounded-xl bg-blue-600 text-base font-semibold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700">
-                <span className="rounded-full bg-white p-1"><FcGoogle className="w-4 h-4"/></span>
-                Continue with Google
-                <ArrowRight className="h-4 w-4"/>
+              <Button 
+              disabled={loading}
+              className="h-12 w-full gap-3 rounded-xl bg-blue-600 text-base font-semibold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700">
+
+                {loading ? <LoaderCircle className="h-5 w-5 animate-spin"/> : <span className="rounded-full bg-white p-1"><FcGoogle className="w-4 h-4"/></span>}
+
+                {loading ? "Signing in..." : "Continue with Google"}
+
+                {!loading && <ArrowRight className="h-4 w-4"/>}
+
               </Button>
             </motion.div>
+
+            {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
 
             <p className="flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-white/60 py-2 text-sm text-blue-700">
               <FaCoins/> Get <b>150 Free Trip Coins</b> on signup
