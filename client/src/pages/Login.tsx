@@ -8,6 +8,10 @@ import { FcGoogle } from "react-icons/fc"
 import { FaCoins } from "react-icons/fa"
 import { motion } from "motion/react"
 import { useState } from "react"
+import { signInWithPopup } from "firebase/auth"
+import { auth, provider } from "@/lib/firebase"
+import api from "@/lib/axios"
+import { useNavigate } from "react-router-dom"
 
 const features = [
     { icon: Sparkles, title: "AI Itineraries" },
@@ -23,13 +27,27 @@ function Login() {
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const navigate = useNavigate()
 
   const handleGoogleAuth = async ()=>{
     try {
       setLoading(true)
       setError("")
+      const result = await signInWithPopup(auth,provider)
+
+      const firebaseToken = await result.user.getIdToken()
+
+      const {data} = await api.post("/api/auth/google",{firebaseToken})
+
+      console.log(data)
+
+      navigate("/",{replace:true})
+
+      setLoading(false)
     } catch (error) {
-      
+      console.log(error)
+      setLoading(false)
+      setError("Google login failed. Please try again.")
     }
   }
 
@@ -135,6 +153,7 @@ function Login() {
             whileTap={{scale:0.97}}
             >
               <Button 
+              onClick={handleGoogleAuth}
               disabled={loading}
               className="h-12 w-full gap-3 rounded-xl bg-blue-600 text-base font-semibold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700">
 
