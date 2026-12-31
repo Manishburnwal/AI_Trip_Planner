@@ -35,7 +35,8 @@ export const isAuth = async (req:Request, res:Response, next:NextFunction)=>{
                 email:true,
                 name:true,
                 photoUrl:true,
-                role:true
+                role:true,
+                tripCoins:true
             }
         })
 
