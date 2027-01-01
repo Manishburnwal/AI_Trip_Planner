@@ -3,12 +3,13 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { APP_NAME, glass } from "@/lib/helpers"
 import type { RootState } from "@/redux/store"
-import { ArrowRight, Coins, History, Icon, Plane, Sparkles } from "lucide-react"
+import { ArrowRight, Check, Coins, History, Icon, Plane, Sparkles } from "lucide-react"
 import { useSelector } from "react-redux"
 import { useNavigate } from "react-router-dom"
 import India from "@svg-maps/india"
 import { useState } from "react"
 import { easeInOut, motion } from "motion/react" 
+import { FaCoins } from "react-icons/fa"
 
 interface MapState{
   id:string;
@@ -45,6 +46,20 @@ const features = [
     icon: Coins,
     path: "/home#coins",
   },
+];
+
+interface CoinPack {
+  coins:number;
+  price:number;
+  note:string;
+  popular?:boolean;
+}
+
+
+const coinPacks: CoinPack[] = [
+  { coins: 100, price: 49, note: "Good for a trip or two" },
+  { coins: 500, price: 199, note: "Most picked", popular: true },
+  { coins: 1000, price: 349, note: "Cheapest per coin" },
 ];
 
 
@@ -175,6 +190,41 @@ function Home() {
               <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-600">Open <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1"/></span>
             </button>
           ))}
+        </div>
+      </section>
+
+
+      <section id="coins" className="scroll-mt-20 py-12 sm:py-16">
+        <div className="mx-auto max-w-xl text-center">
+          <h2 className="text-2xl font-bold sm:text-3xl">Trip Coins</h2>
+          <p className="mt-3 text-slate-600">
+            Each plan uses some coins. You have <span className="font-semibold text-slate-900">{tripCoins}</span> right now.
+          </p>
+        </div>
+        <div className="mx-auto mt-10 grid max-w-4xl gap-4 sm:grid-cols-3">
+          {coinPacks.map((pack)=>(
+            <div key={pack.coins} className={`flex flex-col rounded-2xl p-6 ${glass} ${pack.popular ? "ring-2 ring-blue-500" : ""}`}>
+              <p className="text-sm text-slate-500">{pack.note}</p>
+              <p className="mt-2 flex items-center gap-2 text-2xl font-bold">
+                <FaCoins className="text-lg text-blue-600"/> {pack.coins}
+              </p>
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600"><Check className="h-4 w-4 text-blue-600"/> One-time, no subscription</p>
+
+              <Button className={`mt-6 rounded-lg ${pack.popular ? "bg-blue-600 text-white hover:bg-blue-700" : "border border-blue-200 bg-white/70 text-slate-900 hover:bg-white"}`}>
+                Buy for ₹{pack.price}
+              </Button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="pb-8">
+        <div className="rounded-3xl bg-gradient-to-br from-blue-600 to-sky-500 px-6 py-10 text-center text-white shadow-xl shadow-blue-600/20 sm:py-14">
+          <h2 className="text-2xl font-bold sm:text-3xl">Got a place in mind?</h2>
+          <p className="mx-auto mt-3 max-w-md text-blue-50">Start with the destination, we'll sort the rest out with you.</p>
+          <Button onClick={()=>navigate("/plan-trip")} className="mt-6 h-12 rounded-xl bg-white px-6 text-blue-600 hover:bg-blue-50">
+            Plan a trip <ArrowRight className="ml-2 h-4 w-4"/>
+          </Button>
         </div>
       </section>
     </PageLayout>
