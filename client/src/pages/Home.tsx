@@ -7,6 +7,8 @@ import { ArrowRight, Sparkles } from "lucide-react"
 import { useSelector } from "react-redux"
 import { useNavigate } from "react-router-dom"
 import India from "@svg-maps/india"
+import { useState } from "react"
+import { easeInOut, motion } from "motion/react" 
 
 interface MapState{
   id:string;
@@ -14,12 +16,23 @@ interface MapState{
   path:string;
 }
 
+const cities = [
+  {name:"Manali", x:191, y:133},
+  {name:"Delhi", x:186, y:210},
+  {name:"Goa", x:122, y:512},
+  {name:"Kerala", x:166, y:600},
+  {name:"Sikkim", x:425, y:235}
+]
+
+const route = "M191 133 Q150 170 186 210 Q80 360 122 512 Q120 580 166 600"
+
 
 function Home() {
   const {user} = useSelector((state:RootState)=>state.auth)
   const firstName = user?.name?.split(" ")[0]
   const tripCoins = user?.tripCoins
   const navigate = useNavigate()
+  const [hovered,setHovered] = useState("")
   return (
     <PageLayout>
       <section className="pb-12 sm:pb-16 lg:pt-6">
@@ -65,12 +78,64 @@ function Home() {
                     <path
                     key={state.id}
                     d={state.path}
+                    onMouseEnter={()=>setHovered(state.name ?? "")}
+                    onMouseLeave={()=>setHovered("")}
+                    onClick={()=>setHovered(state.name ?? "")}
                     className="cursor-pointer fill-blue-100 stroke-blue-300 transition-colors hover:fill-blue-300"
                     strokeWidth={1}
                     />
                   ))}
+
+                  <motion.path
+                  d={route}
+                  fill="none"
+                  stroke="#2563eb"
+                  strokeWidth={2}
+                  strokeDasharray="6 6"
+                  className="pointer-events-none"
+                  initial={{pathLength:0}}
+                  animate={{pathLength:1}}
+                  transition={{duration:2.5, ease:easeInOut}}
+                  />
+
+
+                  {cities.map(({name,x,y})=>(
+                    <g key={name} className="pointer-events-none">
+                      <circle cx={x} cy={y} r={6} fill="#2563eb" stroke="white" strokeWidth={2}/>
+                      <text
+                      x={x+10}
+                      y={y+5}
+                      fontSize={18}
+                      fill="#0f172a"
+                      stroke="white"
+                      strokeWidth={4}
+                      paintOrder="stroke"
+                      >
+                        {name}
+                      </text>
+                    </g>
+                  ))}
+
+
                 </svg>
+                <p className="mt-1 h-5 text-center text-sm text-slate-500">{hovered || "Tab a state"}</p>
             </div>
+
+            <motion.div
+            animate={{y:[0,-8,0]}}
+            transition={{duration:5, repeat:Infinity, ease:"easeInOut"}}
+            className={`absolute -left-4 top-10 hidden rounded-xl px-3 py-2 text-sm sm:block lg:-left-10 ${glass}`}>
+              <p className="font-semibold">Goa · 4 days</p>
+              <p className="text-xs text-slate-500">Around ₹18,000</p>
+            </motion.div>
+
+            <motion.div
+            animate={{y:[0,8,0]}}
+            transition={{duration:5, repeat:Infinity, ease:"easeInOut"}}
+            className={`absolute -right-4 bottom-16 hidden rounded-xl px-3 py-2 text-sm sm:block lg:-right-8 ${glass}`}>
+              <p className="font-semibold">Manali · 5 days</p>
+              <p className="text-xs text-slate-500">Plan ready</p>
+            </motion.div>
           </div>
         </div>
       </section>
