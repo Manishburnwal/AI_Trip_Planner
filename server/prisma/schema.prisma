@@ -21,6 +21,7 @@ model User {
   tripCoins Int @default(150)
 
   trips Trip[]
+  transactions TripCoinTransaction[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -40,7 +41,7 @@ model Trip {
 
   budget Decimal @db.Decimal(12,2)
 
-  currency String @default("INR)
+  currency String @default("INR")
 
   preferences Json?
   itinerary Json?
@@ -54,8 +55,42 @@ model Trip {
 }
 
 
+model TripCoinTransaction{
+  id String @id @default(cuid())
+
+  amount Int
+  type CoinTransactionType
+  description String
+
+  // Payment details (only for purchased coins)
+  paymentAmount Int?
+  razorpayOrderId String? @unique
+  razorpayPaymentId String? @unique
+  paymentStatus paymentStatus?
+
+  userId String
+
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+
 
 enum Role {
   USER
   ADMIN
+}
+
+enum CoinTransactionType{
+  CREDIT
+  DEBIT
+}
+
+enum paymentStatus{
+  PENDING
+  SUCCESS
+  FAILED
 }
