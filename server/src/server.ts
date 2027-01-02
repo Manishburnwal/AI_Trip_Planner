@@ -4,6 +4,7 @@ import { connectDB } from "./config/prisma.js"
 import authRouter from "./routes/auth.route.js"
 import cors from "cors"
 import cookieParser from "cookie-parser"
+import { redis } from "./config/redis.js"
 const app = express()
 
 app.use(
@@ -24,6 +25,8 @@ app.get("/health",(req:Request, res:Response)=>{
 
 app.use("/api/auth",authRouter)
 
+redis.ping()
+console.log("Redis connection verified")
 app.listen(PORT,()=>{
     console.log(`Server running on http://locahost:${PORT}`)
     connectDB()
